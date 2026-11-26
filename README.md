@@ -12,6 +12,8 @@ how to move it to a full local cloud replacement.
   overlay.
 - How V1 map capture, decryption, and decoding work, and why incremental map
   updates need a current static base map.
+- A small, auditable read-only bridge implementation with a standalone
+  installer and Home Assistant add-on packaging.
 - Sanitized cloud/app metadata and upstream capability findings that are safe
   to mirror locally.
 - A staged plan for `local_roborock_server`, including DNS, certificates,
@@ -45,6 +47,7 @@ how to move it to a full local cloud replacement.
 - [Map capture and decode](docs/04-map-capture-and-decode.md)
 - [Dynamic map overlay](docs/05-dynamic-overlay.md)
 - [Home Assistant integration](docs/06-home-assistant.md)
+- [Bridge deployment](docs/11-bridge-deployment.md)
 - [Read-only cloud/app metadata](docs/10-readonly-metadata.md)
 - [Full local cloud replacement](docs/07-local-server.md)
 - [Sanitized runbooks](docs/08-runbooks.md)
@@ -61,6 +64,16 @@ placeholder before use.
 - [Room label map](examples/rooms.example.json)
 - [Read-only RPC inventory](examples/device-inventory.example.json)
 - [Redacted cloud report](examples/cloud-report.example.json)
+
+## Operational code
+
+- [Read-only bridge](bridge/README.md) — one-file implementation, loopback-only
+  by default, no write routes, no credential storage.
+- [Home Assistant add-on](ha-addon/roborock_readonly_bridge/README.md) — custom
+  repository packaging with no published port and no API privileges.
+
+Installing, building, starting, and adding Home Assistant entities remain
+explicit operator decisions; nothing here performs them automatically.
 
 ## Upstream references
 

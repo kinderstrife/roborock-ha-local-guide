@@ -1,0 +1,19 @@
+configuration:
+  device_endpoint:
+    name: "Device endpoint"
+    description: "Local address of the vacuum. Used only inside the add-on; never logged."
+  device_identity:
+    name: "Device identity"
+    description: "Local device identifier. Used only inside the add-on; never logged."
+  device_credential:
+    name: "Device credential"
+    description: "Local credential. Prefer a Home Assistant secret reference; never logged."
+  bind_address:
+    name: "Bind address"
+    description: "Container bind address. No host port is published."
+  port:
+    name: "Port"
+    description: "Internal container port only."
+  maps_dir:
+    name: "Map directory"
+    description: "Private directory containing maps/floorplan.png."

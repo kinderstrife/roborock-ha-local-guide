@@ -1,0 +1,33 @@
+name: "Roborock Read-Only Bridge"
+version: "0.1.0"
+slug: "roborock_readonly_bridge"
+description: "Local-only read-only Roborock RPC bridge for Home Assistant"
+arch:
+  - aarch64
+init: false
+startup: application
+boot: manual
+stage: experimental
+
+# No host_network, no ports, no ingress, no image, no HA or Supervisor API access.
+# The HTTP server is reachable only over Home Assistant's internal app network.
+map:
+  - type: share
+    read_only: false
+    path: /share
+
+options:
+  device_endpoint: ""
+  device_identity: ""
+  device_credential: ""
+  bind_address: "0.0.0.0"
+  port: 8765
+  maps_dir: "/share/roborock"
+
+schema:
+  device_endpoint: str
+  device_identity: str
+  device_credential: password
+  bind_address: str
+  port: port
+  maps_dir: str

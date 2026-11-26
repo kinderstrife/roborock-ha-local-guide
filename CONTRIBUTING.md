@@ -18,6 +18,8 @@ Run:
 
 ```sh
 python3 scripts/check_public_safety.py
+python3 scripts/check_bridge_sync.py
+python3 bridge/readonly_bridge.py --self-test
 ```
 
 The script only prints counts and a pass/fail result. It does not print matched
@@ -42,5 +44,6 @@ If an AI assistant is used, it should follow [AGENTS.md](AGENTS.md) and
 ## Review intent
 
 This repository is meant for a trusted collaborator to review architecture and
-safety choices. It is not a turnkey installer and contains no operational
-credentials.
+safety choices. The bridge code is included so it can be audited, but all
+installation, startup, and entity changes remain explicit operator decisions.
+It contains no operational credentials.

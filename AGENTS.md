@@ -1,11 +1,13 @@
 # Contributor guidance for coding agents
 
-This repository is a sanitized architecture and safety guide. It is not a
-turnkey installer and it does not contain operational credentials.
+This repository is a sanitized architecture and safety guide with a small,
+auditable read-only bridge implementation and installer. It never contains
+operational credentials or private identifiers.
 
 ## Scope
 
-- Documentation and small reference snippets only.
+- Documentation, review snippets, and the read-only bridge under `bridge/` and
+  `ha-addon/`.
 - No device keys, cloud tokens, verification codes, account emails, device IDs,
   serials, IP addresses, MAC addresses, room labels, map images, map bytes,
   packet captures, or logs.
@@ -43,12 +45,26 @@ stops.
 - Keep map decryption, decoding, and rendering as local/private operations.
 - Prefer counts, fixed reason strings, and booleans over raw values.
 
+## Code rules
+
+- The bridge must remain read-only: no write routes and no device-changing RPCs.
+- Keep the standalone bind default at loopback; add-on ports are never published
+  to the LAN.
+- Never read credentials from files in this repository. Environment variables
+  or an interactive prompt only; never print or log their values.
+- Keep `bridge/readonly_bridge.py` and the add-on copy identical; run the sync
+  check after any bridge edit.
+- Do not install, build, start, or configure the add-on on a real system without
+  separate explicit operator approval.
+
 ## Verification before publishing
 
 Run all of these and report counts only:
 
 ```sh
 python3 scripts/check_public_safety.py
+python3 scripts/check_bridge_sync.py
+python3 bridge/readonly_bridge.py --self-test
 git diff --check
 git status --short
 ```
