@@ -10,8 +10,8 @@ how to move it to a full local cloud replacement.
   app, a localhost bridge, and an optional local cloud emulator.
 - A privacy-first local bridge for status, rooms, saved maps, and a live map
   overlay.
-- How V1 map capture and decoding works, and why incremental map updates need a
-  current static base map.
+- How V1 map capture, decryption, and decoding work, and why incremental map
+  updates need a current static base map.
 - Sanitized cloud/app metadata and upstream capability findings that are safe
   to mirror locally.
 - A staged plan for `local_roborock_server`, including DNS, certificates,
@@ -20,7 +20,7 @@ how to move it to a full local cloud replacement.
 
 ## What this guide deliberately does not cover
 
-- Publishing captures, decrypted maps, or protocol traces.
+- Publishing captures or protocol traces.
 - Storing credentials in this repository.
 - Starting, stopping, scheduling, or otherwise changing the vacuum without
   explicit operator approval.
@@ -50,6 +50,7 @@ how to move it to a full local cloud replacement.
 - [Sanitized runbooks](docs/08-runbooks.md)
 - [Troubleshooting](docs/09-troubleshooting.md)
 - [Public-review checklist](CONTRIBUTING.md)
+- [AI contributor notes](AGENTS.md)
 
 ## Upstream references
 

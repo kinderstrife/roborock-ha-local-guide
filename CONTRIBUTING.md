@@ -34,6 +34,11 @@ Expect no remote until publication is approved. If this repository was ever
 used with real files before being sanitized, rewrite history before publishing;
 removing a secret in a new commit is not enough.
 
+## Agent assistance
+
+If an AI assistant is used, it should follow [AGENTS.md](AGENTS.md) and
+[CLAUDE.md](CLAUDE.md) in addition to this checklist.
+
 ## Review intent
 
 This repository is meant for a trusted collaborator to review architecture and

@@ -45,6 +45,43 @@ caveat: some vacuums do not emit map responses on the direct local TCP channel
 and will time out there. For those devices, the app's MQTT map channel is the
 working path.
 
+## Decryption checklist
+
+Decryption should be done offline, on the operator's machine, with values that
+never leave the private workspace:
+
+1. Identify the RRMap response frame by protocol type (`300`/`301`) and keep the
+   request and response paired. The request supplies the endpoint marker and the
+   fresh nonce used for that exchange.
+2. Extract the encrypted payload. Do not try to decrypt it with only the device
+   key; map responses use transient material derived from the captured request.
+3. Use the same endpoint and nonce in the decoder that the app used in the
+   request. A mismatch usually produces gzip or header errors, not a clean
+   "wrong key" message.
+4. Decrypt, then decompress. Verify the result begins with a plausible RRMap
+   block sequence before attempting to render it.
+5. Parse block headers and lengths, then extract the floor-plan, nonce-table,
+   path, and robot-position blocks that are present.
+6. Render a PNG locally for visual confirmation, then keep both the binary and
+   image private.
+7. Record only safe counters, such as frame count, decoded-block count, and a
+   fixed success reason. Never record nonces, keys, payload bytes, or frame
+   dumps in shared notes.
+
+A useful offline proof is a round trip: encrypt a synthetic map, frame it as a
+map response, decrypt and decode it, then render it. That validates the pipeline
+without needing a real capture.
+
+## Common decryption failures
+
+| Symptom | Likely cause | Safe response |
+| --- | --- | --- |
+| Gzip error after decrypt | endpoint, nonce, or key variant mismatch | Recheck the paired request; do not guess variations. |
+| Header lengths look wrong | wrong protocol generation or corrupted frame | Stop and capture a fresh frame. |
+| No nonce table | incomplete map payload | Do not attach it to a dynamic diff. |
+| `stale_base_map` | diff generation does not match the saved base | Refresh the full map; do not merge. |
+| Direct TCP map request times out | device does not serve maps on that channel | Use the app's MQTT map channel. |
+
 ## Capture flow (sanitized)
 
 1. Start a read-only local capture proxy on the operator's machine.
