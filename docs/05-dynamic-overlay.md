@@ -1,5 +1,9 @@
 # Dynamic map overlay
 
+> Status: design document only. The shipped bridge in
+> `bridge/readonly_bridge.py` returns a fixed `static_only` summary and serves
+> the cached PNG. Nothing below is implemented in the public repo.
+
 ## Goal
 
 Show a fresh robot position and cleaning path without repeatedly downloading a

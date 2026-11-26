@@ -8,8 +8,9 @@ how to move it to a full local cloud replacement.
 
 - The moving parts: vacuum, Roborock cloud, Home Assistant integration, phone
   app, a localhost bridge, and an optional local cloud emulator.
-- A privacy-first local bridge for status, rooms, saved maps, and a live map
-  overlay.
+- A privacy-first local bridge for status, rooms, saved maps, and a cached map
+  view. The shipped bridge has no device commands and no dynamic overlay;
+  [dynamic overlay](docs/05-dynamic-overlay.md) is a design document.
 - How V1 map capture, decryption, and decoding work, and why incremental map
   updates need a current static base map.
 - A small, auditable read-only bridge implementation with a standalone

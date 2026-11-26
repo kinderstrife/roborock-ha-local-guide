@@ -6,8 +6,8 @@ explicit approval.
 
 ## Non-negotiable safety gates
 
-- Bridge commands are disabled unless started with `--allow-commands`.
-- Even with that flag, each command must carry `CONFIRM DEVICE COMMAND`.
+- The bridge implements no device commands and no command route.
+- All mutating HTTP methods return `405`; health reports `write_routes=0`.
 - No cleaning, docking, spot-clean, pause, resume, or routine trigger appears in
   automated tests.
 - No DNS, certificate, onboarding, router, or HA config change is made during a
@@ -25,8 +25,9 @@ Use when the overlay reports `stale_base_map`.
    `mqtt_map_response`, `map_frame_decoded`, `map_image_rendered`.
 4. Decode saved encrypted map frames offline and render PNGs locally.
 5. Restart the loopback bridge and request `/api/live.json`.
-6. Expected safe result: `ok=true`, `reason=updated`, small counts for
-   `path_points_added` and `pages_fetched`.
+6. Expected shipped result: `available=false`, `reason=static_only`. The
+   dynamic merge model in [dynamic overlay](05-dynamic-overlay.md) is a design
+   document and is not implemented in this repo.
 7. Keep all map bytes and images private. Never attach them to a review.
 
 ## Runbook B — Hand off a device key without writing it
@@ -44,9 +45,9 @@ the key into chat or documentation.
 
 ## Runbook C — Inspect status safely
 
-1. Start the bridge without `--allow-commands`.
+1. Start the shipped bridge; there is no command flag.
 2. Request `/api/health`, `/api/status`, and `/api/rooms` from loopback only.
-3. Confirm health reports commands disabled.
+3. Confirm health reports `write_routes=0`.
 4. Use only allow-listed status fields.
 5. Stop the bridge; no device state has changed.
 
@@ -77,13 +78,13 @@ the key into chat or documentation.
 
 1. Run `python3 scripts/check_public_safety.py`.
 2. Confirm `files_scanned` and `issues=0`.
-3. Confirm `git remote -v` is empty.
+3. Confirm `git remote -v` matches the intended publication target.
 4. Manually verify no room names, private project names, or internal paths.
 5. Share only after a second reviewer repeats the checklist.
 
 ## Runbook G — Inspect read-only metadata
 
-1. Start the bridge without the command-enable flag.
+1. Start the bridge in its normal read-only mode.
 2. Request `/api/capabilities`, `/api/home-layout`, and `/api/rooms` from
    loopback only.
 3. Confirm capabilities are booleans and layout output contains only known

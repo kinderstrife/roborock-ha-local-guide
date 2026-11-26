@@ -53,14 +53,21 @@ path.
 - Confirm only loopback binding is configured.
 - Confirm the secret file is present but outside the repository.
 - Confirm binding port is free.
-- Confirm commands are disabled for routine use.
+- Confirm health reports `write_routes=0`.
 - Confirm no secret value appears in startup output.
 
-## Commands are unexpectedly enabled
+## A write request is accepted
 
-Stop the bridge immediately. Verify the process was started without
-`--allow-commands`. Any command request must also include the confirmation
-phrase. Do not rely on UI-only gating.
+That should not happen with the shipped bridge. Stop it, confirm you are running
+the code in this repository rather than an older private variant, and check that
+`POST`, `PUT`, `PATCH`, and `DELETE` return `405`. Do not add an enable flag or
+confirmation phrase to restore the old gated-command design.
+
+## `live.json` reports `static_only`
+
+Expected with the shipped bridge. No dynamic overlay is implemented; see
+[dynamic overlay](05-dynamic-overlay.md) for the design. `/api/map-live.png`
+serves the cached PNG.
 
 ## HA REST Supervisor endpoints return 401
 

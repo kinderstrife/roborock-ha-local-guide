@@ -6,24 +6,24 @@ The bridge is a small HTTP app bound to `127.0.0.1`. It provides a privacy-first
 view of the vacuum without making Home Assistant a front-end project and without
 exposing a LAN service.
 
-It is read-only by default. Device-changing commands are compiled in but
-disabled unless the operator explicitly starts the bridge with an enable flag,
-and each request must still carry a separate confirmation phrase.
+The shipped implementation is strictly read-only: there is no command route, no
+enable flag, and no confirmation phrase to supply. Earlier drafts described a
+gated `/api/command` path; that design was removed rather than merely disabled.
+All mutating HTTP methods return `405`.
 
 ## Safe endpoints
 
 | Endpoint | Purpose | Notes |
 | --- | --- | --- |
 | `/` | Minimal HTML page | Polls health/status/rooms/map endpoints. |
-| `/api/health` | Bridge mode | Reports whether commands are enabled and which names exist. |
+| `/api/health` | Bridge mode | Fixed read-only counts; reports `write_routes=0`. |
 | `/api/status` | Device status | Returns only an allow-listed set of status fields. |
-| `/api/rooms` | Room labels | Private local file only; never leave this host. |
+| `/api/rooms` | Room labels | From a private local file. Standalone stays on loopback; add-on form is reachable on HA's internal network with no LAN port published. |
 | `/api/capabilities` | Capability hints | Booleans only from the read-only init-status RPC. |
 | `/api/home-layout` | Named room layout | Joins local segments and private labels; no map switching. |
 | `/api/map.png` | Last saved static map | Served from a private local file. |
-| `/api/map-live.png` | Live overlay | Refreshes from read-only dynamic RPCs, then falls back to last image. |
-| `/api/live.json` | Safe overlay summary | Counts and fixed reason strings only. |
-| `/api/command` | Device commands | Disabled by default; requires enable flag and confirmation string. |
+| `/api/map-live.png` | Cached image | Same cached PNG; no dynamic overlay is implemented. |
+| `/api/live.json` | Fixed status | `available=false`, `reason=static_only`. |
 
 ## Status filtering
 
@@ -33,29 +33,24 @@ boolean flags. Raw responses can contain identifiers or unrelated fields.
 
 ## Key sources
 
-The bridge can obtain the device key from, in order of preference:
+The shipped bridge accepts the local credential from a known environment
+variable or an interactive prompt that never echoes input. A capture-proxy
+handoff or a private gitignored secret store are patterns described elsewhere
+in this guide, but this implementation does not read either. No source prints,
+logs, or writes the credential.
 
-1. a running capture proxy over the localhost Unix socket;
-2. a known environment variable;
-3. a local, gitignored secret file;
-4. an interactive prompt that never echoes input.
+## Why there are no commands
 
-No source prints, logs, or writes the key.
-
-## Command gating
-
-Use two independent gates:
-
-- process-level flag, for example `--allow-commands`;
-- request-level confirmation string, for example `CONFIRM DEVICE COMMAND`.
-
-The web page should require a browser confirmation plus typing the phrase. No
-destructive or motion command should be reachable from a single click.
+The bridge exposes no way to start, stop, pause, dock, schedule, or execute a
+routine. Removing the write path entirely avoids maintaining two gates and makes
+the trust boundary easy to audit. Home Assistant remains the only control
+surface, and this bridge is a monitoring view only.
 
 ## Why not an HA-backed dashboard
 
 - HA already owns state and schedules; duplicating them in a second app creates
   two sources of truth.
-- A loopback-only bridge reduces exposure and keeps private files off the HA
-  host.
+- The standalone loopback bridge keeps private files off the HA host. The
+  add-on form moves those files onto the HA host but publishes no LAN port and
+  grants no API privileges.
 - The bridge is disposable: stopping it leaves HA and the vacuum unchanged.

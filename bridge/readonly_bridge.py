@@ -20,10 +20,12 @@ from __future__ import annotations
 import argparse
 import asyncio
 import getpass
+import io
 import json
 import logging
 import os
 import sys
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -314,9 +316,21 @@ class LocalRpc:
 
 
 class State:
-    def __init__(self, rpc: LocalRpc, base: Path) -> None:
+    def __init__(self, rpc: LocalRpc, base: Path, loop: asyncio.AbstractEventLoop) -> None:
         self.rpc = rpc
         self.base = base
+        self.loop = loop
+
+
+def run_loop(loop: asyncio.AbstractEventLoop) -> None:
+    """Own the RPC event loop in one dedicated thread for the process lifetime."""
+    asyncio.set_event_loop(loop)
+    loop.run_forever()
+
+
+def call_on_loop(state: State, coro: Any, timeout: float = 15.0) -> Any:
+    """Marshal an RPC coroutine onto the loop that owns the channel."""
+    return asyncio.run_coroutine_threadsafe(coro, state.loop).result(timeout)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -338,7 +352,7 @@ class Handler(BaseHTTPRequestHandler):
         self._send(code, json.dumps(value).encode(), "application/json")
 
     def _call(self, coro: Any) -> Any:
-        return asyncio.run(coro)
+        return call_on_loop(self.state, coro)
 
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
@@ -413,7 +427,47 @@ def self_test() -> int:
             and layout["furniture_count"] == 1,
         )
     )
-    checks.append(("no_write_routes", Handler.do_POST.__name__ == "do_POST"))
+    probe = Handler.__new__(Handler)
+    probe.wfile = io.BytesIO()
+    seen: dict[str, int] = {}
+    probe.send_response = lambda code, *a, **k: seen.__setitem__("code", code)  # type: ignore[method-assign]
+    probe.send_header = lambda *a, **k: None  # type: ignore[method-assign]
+    probe.end_headers = lambda: None  # type: ignore[method-assign]
+    probe.do_POST()
+    checks.append(
+        (
+            "write_routes_rejected",
+            seen.get("code") == 405 and b"write_routes_disabled" in probe.wfile.getvalue(),
+        )
+    )
+    checks.append(
+        (
+            "all_write_methods_mapped",
+            Handler.do_PUT is Handler.do_POST
+            and Handler.do_PATCH is Handler.do_POST
+            and Handler.do_DELETE is Handler.do_POST,
+        )
+    )
+
+    class LoopHolder:
+        def __init__(self, loop: asyncio.AbstractEventLoop) -> None:
+            self.loop = loop
+
+    loop = asyncio.new_event_loop()
+    thread = threading.Thread(target=run_loop, args=(loop,), name="self-test-loop", daemon=True)
+    thread.start()
+    try:
+
+        async def sample() -> int:
+            return 7
+
+        marshalled = call_on_loop(LoopHolder(loop), sample(), timeout=5)  # type: ignore[arg-type]
+    finally:
+        loop.call_soon_threadsafe(loop.stop)
+        thread.join(timeout=5)
+        loop.close()
+    checks.append(("loop_marshalling", marshalled == 7))
+
     for name, ok in checks:
         print(f"{name}={'ok' if ok else 'FAIL'}")
     return 0 if all(ok for _, ok in checks) else 1
@@ -441,9 +495,12 @@ def main() -> int:
         return 2
 
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s")
+    loop = asyncio.new_event_loop()
+    thread = threading.Thread(target=run_loop, args=(loop,), name="rpc-loop", daemon=True)
+    thread.start()
     rpc = LocalRpc(endpoint, identity, device_key)
-    asyncio.run(rpc.connect())
-    Handler.state = State(rpc, Path(args.base).expanduser())
+    asyncio.run_coroutine_threadsafe(rpc.connect(), loop).result(timeout=15)
+    Handler.state = State(rpc, Path(args.base).expanduser(), loop)
     server = ThreadingHTTPServer((args.bind, args.port), Handler)
     LOGGER.warning("read-only bridge listening on %s:%s", args.bind, args.port)
     try:
@@ -452,6 +509,9 @@ def main() -> int:
         pass
     finally:
         server.server_close()
+        loop.call_soon_threadsafe(loop.stop)
+        thread.join(timeout=5)
+        loop.close()
         rpc.close()
     return 0
 

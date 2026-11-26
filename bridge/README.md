@@ -13,7 +13,8 @@ calls, and no device-changing routes.
 - Serves a cached floor plan from the private base directory.
 - Reads private values from environment variables or an interactive prompt and
   never prints, logs, or writes them.
-- Rejects `POST`, `PUT`, `PATCH`, and `DELETE` with `405`.
+- Rejects `POST`, `PUT`, `PATCH`, and `DELETE` with `405`. There is no
+  `--allow-commands` flag, no confirmation phrase, and no command route.
 
 It does **not** execute routines, start OTA, switch maps, download plugins,
 change schedules, change DNS or certificates, or repoint Home Assistant.
