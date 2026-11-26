@@ -30,10 +30,7 @@ geometry:
   update is excluded.
 
 An authenticated read-only helper may keep client state in memory behind a
-mode `600` local socket with a narrow allowlist. No token, verification code,
-email, device ID, serial, or client ID should be written to disk or printed. The
-helper should be treated as ephemeral: an app-side logout or revocation may
-invalidate it, requiring fresh operator authorization.
+mode `600` local socket with a narrow allowlist.
 
 ## Upstream comparison
 
