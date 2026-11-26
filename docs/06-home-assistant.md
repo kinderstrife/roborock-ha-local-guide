@@ -38,7 +38,7 @@ paste full diagnostic dumps into shared documentation.
 
 ## Scheduling rule
 
-Keep one owner for the 7:00 routine. If a separate voice assistant can also
+Keep one owner for the configured routine. If a separate voice assistant can also
 start the same routine, disable one trigger path. Do not rely on “it probably
 won’t fire twice”.
 

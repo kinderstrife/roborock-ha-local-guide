@@ -18,6 +18,8 @@ and each request must still carry a separate confirmation phrase.
 | `/api/health` | Bridge mode | Reports whether commands are enabled and which names exist. |
 | `/api/status` | Device status | Returns only an allow-listed set of status fields. |
 | `/api/rooms` | Room labels | Private local file only; never leave this host. |
+| `/api/capabilities` | Capability hints | Booleans only from the read-only init-status RPC. |
+| `/api/home-layout` | Named room layout | Joins local segments and private labels; no map switching. |
 | `/api/map.png` | Last saved static map | Served from a private local file. |
 | `/api/map-live.png` | Live overlay | Refreshes from read-only dynamic RPCs, then falls back to last image. |
 | `/api/live.json` | Safe overlay summary | Counts and fixed reason strings only. |

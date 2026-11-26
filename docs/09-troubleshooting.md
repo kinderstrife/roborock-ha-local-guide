@@ -97,10 +97,16 @@ the operator.
 Restore the HA backup and use the config-entry edit path. Do not rewrite
 automations by hand unless the operator approves it.
 
+## Capability summary is unavailable
+
+Some devices do not answer `app_get_init_status`. Treat capabilities as
+unknown/false, keep the endpoint read-only, and do not infer features from model
+names. Do not retry with write commands.
+
 ## Two schedule triggers fire
 
 Immediately disable one path. Home Assistant must remain the single owner of
-the 7:00 routine. Voice front ends must be thin and must not schedule.
+the configured routine. Voice front ends must be thin and must not schedule.
 
 ## Safety scanner fails
 

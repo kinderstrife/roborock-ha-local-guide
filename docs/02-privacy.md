@@ -53,6 +53,11 @@ writing it to disk, it can expose it briefly over a localhost-only Unix socket:
 This avoids an intermediate file and avoids asking a human to paste a key into
 chat.
 
+The same pattern can hold a short-lived authenticated cloud-client state in
+memory behind a mode `600` local socket. Use a strict read-only allowlist, never
+persist the token or verification code, and treat app-side logout or revocation
+as the end of that session.
+
 ## What may be shared safely
 
 - Public upstream repository links.

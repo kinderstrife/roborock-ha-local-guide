@@ -80,3 +80,15 @@ the key into chat or documentation.
 3. Confirm `git remote -v` is empty.
 4. Manually verify no room names, private project names, or internal paths.
 5. Share only after a second reviewer repeats the checklist.
+
+## Runbook G — Inspect read-only metadata
+
+1. Start the bridge without the command-enable flag.
+2. Request `/api/capabilities`, `/api/home-layout`, and `/api/rooms` from
+   loopback only.
+3. Confirm capabilities are booleans and layout output contains only known
+   segment mappings and private labels.
+4. If a separate authenticated cloud helper is active, request only the
+   allow-listed firmware, product-schema, and routine metadata commands.
+5. Do not execute routines, start OTA, download plugins, or switch maps.
+6. Stop the helper; no device state has changed.

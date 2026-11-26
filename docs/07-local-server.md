@@ -121,7 +121,7 @@ verification code. Re-run the schedule-owner check immediately.
 1. Restore the Home Assistant config backup or remove the custom entry.
 2. Remove the LAN DNS override.
 3. Re-onboard the vacuum to its original endpoints if required.
-4. Confirm the single 7:00 schedule owner again.
+4. Confirm the single schedule owner again.
 5. Keep private keys and imported room data out of any shared repository.
 
 ## Known limitations

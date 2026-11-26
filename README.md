@@ -12,6 +12,8 @@ how to move it to a full local cloud replacement.
   overlay.
 - How V1 map capture and decoding works, and why incremental map updates need a
   current static base map.
+- Sanitized cloud/app metadata and upstream capability findings that are safe
+  to mirror locally.
 - A staged plan for `local_roborock_server`, including DNS, certificates,
   onboarding, Home Assistant repointing, and rollback.
 - Troubleshooting and safety stop conditions.
@@ -43,6 +45,7 @@ how to move it to a full local cloud replacement.
 - [Map capture and decode](docs/04-map-capture-and-decode.md)
 - [Dynamic map overlay](docs/05-dynamic-overlay.md)
 - [Home Assistant integration](docs/06-home-assistant.md)
+- [Read-only cloud/app metadata](docs/10-readonly-metadata.md)
 - [Full local cloud replacement](docs/07-local-server.md)
 - [Sanitized runbooks](docs/08-runbooks.md)
 - [Troubleshooting](docs/09-troubleshooting.md)
