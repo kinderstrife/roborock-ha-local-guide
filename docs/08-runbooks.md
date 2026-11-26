@@ -18,13 +18,17 @@ explicit approval.
 
 Use when the overlay reports `stale_base_map`.
 
-1. Start the read-only capture proxy.
+1. Start an operator-managed read-only capture proxy. The public repo ships only
+   a sanitized counter add-on, not a proxy.
 2. On the phone, enable the local tunnel, force-quit and reopen the official
    app, and open the vacuum map view for about a minute.
-3. Stop the proxy and read only the redacted counters:
-   `mqtt_map_response`, `map_frame_decoded`, `map_image_rendered`.
-4. Decode saved encrypted map frames offline and render PNGs locally.
-5. Restart the loopback bridge and request `/api/live.json`.
+3. Stop the proxy and read only redacted counters. An operator proxy may expose
+   `mqtt_map_response`, `map_frame_decoded`, and `map_image_rendered`; the public
+   `tools/mitm_addon.py` emits only generic counters.
+4. Decode saved encrypted map frames offline with `tools/decode_map.py` and
+   render PNGs locally.
+5. Restart the loopback bridge and confirm `/api/live.json` still reports
+   `static_only`.
 6. Expected shipped result: `available=false`, `reason=static_only`. The
    dynamic merge model in [dynamic overlay](05-dynamic-overlay.md) is a design
    document and is not implemented in this repo.
@@ -34,14 +38,17 @@ Use when the overlay reports `stale_base_map`.
 
 Use when a capture proxy is running and the bridge needs a key.
 
-1. The proxy captures the key in memory from decrypted app traffic.
-2. It exposes it once over a `0600` Unix socket on the loopback filesystem.
-3. The bridge starts with a key-from-proxy option and a short timeout.
-4. The socket closes after one successful read.
+1. An operator supplies the local credential to `tools/key_handoff.py` through
+   the environment or an interactive prompt; the tool never reads a file.
+2. The tool exposes it once over a `0600` Unix socket on the loopback filesystem.
+3. The bridge starts with `ROBOROCK_KEY_SOCKET` pointing at that socket and a
+   short timeout.
+4. The socket closes and is unlinked after one successful read.
 5. No value is printed to stdout, stderr, logs, or files.
 
-If the handoff fails, stop and use an approved local secret store; never paste
-the key into chat or documentation.
+The public bridge does not extract credentials from proxy traffic. A capture
+proxy may only be used within its own approved trust boundary. If the handoff
+fails, stop; never paste the credential into chat or documentation.
 
 ## Runbook C — Inspect status safely
 
@@ -76,8 +83,18 @@ the key into chat or documentation.
 
 ## Runbook F — Prepare a repository for review
 
-1. Run `python3 scripts/check_public_safety.py`.
-2. Confirm `files_scanned` and `issues=0`.
+1. Run all checks:
+
+   ```sh
+   python3 scripts/check_public_safety.py
+   python3 scripts/check_bridge_sync.py
+   python3 bridge/readonly_bridge.py --self-test
+   python3 tools/decode_map.py --self-test
+   python3 tools/key_handoff.py --self-test
+   python3 tools/mitm_addon.py --self-test
+   ```
+
+2. Confirm `files_scanned`, `issues=0`, and `bridge_sync=ok`.
 3. Confirm `git remote -v` matches the intended publication target.
 4. Manually verify no room names, private project names, or internal paths.
 5. Share only after a second reviewer repeats the checklist.
@@ -89,7 +106,8 @@ the key into chat or documentation.
    loopback only.
 3. Confirm capabilities are booleans and layout output contains only known
    segment mappings and private labels.
-4. If a separate authenticated cloud helper is active, request only the
-   allow-listed firmware, product-schema, and routine metadata commands.
+4. No cloud helper is shipped here. If one is separately authorized and active,
+   request only the allow-listed firmware, product-schema, and routine metadata
+   commands.
 5. Do not execute routines, start OTA, download plugins, or switch maps.
 6. Stop the helper; no device state has changed.

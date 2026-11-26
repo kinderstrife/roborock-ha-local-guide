@@ -86,5 +86,5 @@ as publishing the real artifact.
 
 ## Publishing checklist
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md). Run the included safety scanner and
-confirm the repository has no remote configured until publication is intended.
+See [CONTRIBUTING.md](../CONTRIBUTING.md). Run all included checks and confirm
+the remote matches the intended publication target.

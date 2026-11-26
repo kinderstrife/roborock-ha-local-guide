@@ -11,8 +11,8 @@ calls, and no device-changing routes.
   cleaning-summary, timer, and dock RPCs.
 - Returns allow-listed fields, counts, and booleans only.
 - Serves a cached floor plan from the private base directory.
-- Reads private values from environment variables or an interactive prompt and
-  never prints, logs, or writes them.
+- Reads private values from environment variables, an interactive prompt, or a
+  one-shot mode-`0600` socket and never prints, logs, or writes them.
 - Rejects `POST`, `PUT`, `PATCH`, and `DELETE` with `405`. There is no
   `--allow-commands` flag, no confirmation phrase, and no command route.
 
@@ -31,7 +31,8 @@ prints next steps. It never asks for or stores a credential.
 
 ## Run
 
-Supply the three private values in the shell environment, then start the bridge:
+Supply the private values through the environment, a prompt, or the socket, then
+start the bridge:
 
 ```sh
 export ROBOROCK_HOST='<DEVICE_LAN_ADDRESS>'
@@ -41,7 +42,9 @@ export ROBOROCK_LOCAL_KEY='<DEVICE_KEY>'
 ```
 
 If the local credential is not in the environment, the bridge prompts for it
-with `getpass`. Values are held in memory only.
+with `getpass`, or reads it once from `ROBOROCK_KEY_SOCKET`. Values are held in
+memory only. A non-loopback bind is refused unless `ROBOROCK_ALLOW_LAN=1` or
+`--allow-lan` is supplied; the bridge has no authentication layer.
 
 Optional environment variables:
 
@@ -50,6 +53,8 @@ Optional environment variables:
 | `ROBOROCK_BIND` | `127.0.0.1` | Listen address. Keep loopback for standalone use. |
 | `ROBOROCK_PORT` | `8765` | Listen port. |
 | `ROBOROCK_BASE` | `~/.roborock-readonly` | Private directory for `rooms.json` and `maps/floorplan.png`. |
+| `ROBOROCK_ALLOW_LAN` | unset | Explicit acknowledgement for a non-loopback bind. |
+| `ROBOROCK_KEY_SOCKET` | unset | Mode-`0600` Unix socket for one-shot credential handoff. |
 
 ## Endpoints
 
@@ -59,7 +64,7 @@ Optional environment variables:
 | `/api/status` | Allow-listed status fields plus a state name. |
 | `/api/capabilities` | Booleans-only feature hints. |
 | `/api/home-layout` | Segment-to-label join plus map/furniture counts. |
-| `/api/rooms` | Private labels from `rooms.json`; loopback only. |
+| `/api/rooms` | Private labels from `rooms.json`; standalone loopback or HA internal network. |
 | `/api/furniture` | Furniture count and type/subtype counts. |
 | `/api/consumables` | Numeric consumable fields. |
 | `/api/clean-summary` | Numeric cleaning totals. |

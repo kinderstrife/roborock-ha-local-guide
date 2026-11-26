@@ -13,8 +13,9 @@ Assistant configuration.
   Supervisor API access.
 - All write routes are rejected with `405`; no device-changing RPC is
   implemented anywhere in the codebase.
-- Private values are read from the environment or prompted for interactively.
-  They are never printed, logged, or written by the bridge or the installer.
+- Private values are read from the environment, prompted for interactively, or
+  supplied once through `ROBOROCK_KEY_SOCKET`. They are never printed, logged, or
+  written by the bridge or the installer.
 - Stop on certificate verification failure, pinning, bad certificate, unknown
   CA, TLS bypass, remote-view activation, or spatial upload. Generic QUIC/TLS
   counter noise is not a stop signal.
@@ -41,8 +42,10 @@ export ROBOROCK_LOCAL_KEY='<DEVICE_KEY>'
 ```
 
 If the local credential is not present in the environment, the bridge prompts
-for it with `getpass`. Optional variables are `ROBOROCK_BIND`, `ROBOROCK_PORT`,
-and `ROBOROCK_BASE`.
+for it with `getpass` or reads it once from `ROBOROCK_KEY_SOCKET`. Optional
+variables are `ROBOROCK_BIND`, `ROBOROCK_PORT`, `ROBOROCK_BASE`,
+`ROBOROCK_ALLOW_LAN`, and `ROBOROCK_KEY_SOCKET`. A non-loopback standalone bind
+is refused unless explicitly acknowledged; see [offline tools](12-map-tools.md).
 
 The private base directory holds `rooms.json` (an id-to-label map) and
 `maps/floorplan.png`. Populate both outside the repository and keep the
@@ -54,9 +57,12 @@ for the expected shape.
 ```sh
 python3 bridge/readonly_bridge.py --self-test
 python3 scripts/check_bridge_sync.py
+python3 tools/decode_map.py --self-test
+python3 tools/key_handoff.py --self-test
+python3 tools/mitm_addon.py --self-test
 ```
 
-Both checks are offline and print counts only.
+All checks are offline and print counts only.
 
 ## Home Assistant add-on form
 
@@ -115,6 +121,7 @@ response is ever included in an error body.
 | `bridge/install.sh` | Standalone installer; no secrets handled. |
 | `bridge/requirements.txt` | Python dependencies. |
 | `ha-addon/` | Custom repository and add-on packaging. |
+| `tools/` | Offline map decoder, credential handoff, and sanitized proxy counter add-on. |
 | `scripts/check_bridge_sync.py` | Verifies the two bridge copies match. |
 
 The standalone file and the add-on's bundled copy must stay identical. Run the

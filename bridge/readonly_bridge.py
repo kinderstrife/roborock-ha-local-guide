@@ -21,9 +21,11 @@ import argparse
 import asyncio
 import getpass
 import io
+import ipaddress
 import json
 import logging
 import os
+import stat
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -105,6 +107,44 @@ def count_summary(response: Any) -> dict[str, Any]:
 def key_summary(response: Any) -> dict[str, Any]:
     data = first_dict(response)
     return {"key_count": len(data)}
+
+
+def bind_is_loopback(address: str) -> bool:
+    """Return True only for loopback bind addresses."""
+    try:
+        return ipaddress.ip_address(address).is_loopback
+    except ValueError:
+        return address in {"localhost", "localhost4", "localhost6"}
+
+
+def validate_bind(address: str, allow_lan: bool) -> bool:
+    """Refuse non-loopback standalone binds unless explicitly acknowledged."""
+    return allow_lan or bind_is_loopback(address)
+
+
+async def read_credential_from_socket(socket_path: str, timeout: float = 15.0) -> str:
+    """Read a one-shot credential from a mode-0600 Unix socket, in memory only."""
+    info = os.stat(socket_path)
+    if not stat.S_ISSOCK(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600:
+        raise PermissionError("credential socket must be mode 0600")
+    reader, writer = await asyncio.wait_for(asyncio.open_unix_connection(socket_path), timeout)
+    chunks: list[bytes] = []
+    try:
+        while True:
+            chunk = await asyncio.wait_for(reader.read(4096), timeout)
+            if not chunk:
+                break
+            chunks.append(chunk)
+    finally:
+        writer.close()
+        try:
+            await writer.wait_closed()
+        except OSError:
+            pass
+    value = b"".join(chunks).decode("utf-8", "strict").strip()
+    if not value:
+        raise ValueError("empty credential handoff")
+    return value
 
 
 def safe_status(response: Any) -> dict[str, Any]:
@@ -427,6 +467,14 @@ def self_test() -> int:
             and layout["furniture_count"] == 1,
         )
     )
+    checks.append(
+        (
+            "bind_guard",
+            validate_bind("127.0.0.1", False)
+            and not validate_bind("0.0.0.0", False)
+            and validate_bind("0.0.0.0", True),
+        )
+    )
     probe = Handler.__new__(Handler)
     probe.wfile = io.BytesIO()
     seen: dict[str, int] = {}
@@ -482,14 +530,32 @@ def main() -> int:
         "--base",
         default=os.environ.get("ROBOROCK_BASE", os.path.expanduser("~/.roborock-readonly")),
     )
+    parser.add_argument(
+        "--allow-lan",
+        action="store_true",
+        help="acknowledge a non-loopback bind; unsupported for standalone use",
+    )
     args = parser.parse_args()
 
     if args.self_test:
         return self_test()
 
+    allow_lan = args.allow_lan or os.environ.get("ROBOROCK_ALLOW_LAN") == "1"
+    if not validate_bind(args.bind, allow_lan):
+        print("bind_refused=non_loopback_requires_explicit_ack", file=sys.stderr)
+        return 2
+
     endpoint = os.environ.get("ROBOROCK_HOST", "")
     identity = os.environ.get("ROBOROCK_DUID", "")
-    device_key = os.environ.get("ROBOROCK_LOCAL_KEY") or getpass.getpass("Local credential ")
+    socket_path = os.environ.get("ROBOROCK_KEY_SOCKET", "")
+    if socket_path:
+        try:
+            device_key = asyncio.run(read_credential_from_socket(os.path.expanduser(socket_path)))
+        except Exception:
+            print("credential_handoff_failed", file=sys.stderr)
+            return 2
+    else:
+        device_key = os.environ.get("ROBOROCK_LOCAL_KEY") or getpass.getpass("Local credential ")
     if not endpoint or not identity or not device_key:
         print("missing required local device values", file=sys.stderr)
         return 2
@@ -502,7 +568,11 @@ def main() -> int:
     asyncio.run_coroutine_threadsafe(rpc.connect(), loop).result(timeout=15)
     Handler.state = State(rpc, Path(args.base).expanduser(), loop)
     server = ThreadingHTTPServer((args.bind, args.port), Handler)
-    LOGGER.warning("read-only bridge listening on %s:%s", args.bind, args.port)
+    LOGGER.warning(
+        "read-only bridge listening; loopback=%s port_configured=%s",
+        bind_is_loopback(args.bind),
+        args.port != 0,
+    )
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -21,6 +21,12 @@ All mutating HTTP methods return `405`.
 | `/api/rooms` | Room labels | From a private local file. Standalone stays on loopback; add-on form is reachable on HA's internal network with no LAN port published. |
 | `/api/capabilities` | Capability hints | Booleans only from the read-only init-status RPC. |
 | `/api/home-layout` | Named room layout | Joins local segments and private labels; no map switching. |
+| `/api/furniture` | Furniture counts | Counts and type/subtype counts only. |
+| `/api/consumables` | Consumable values | Numeric fields only. |
+| `/api/clean-summary` | Cleaning totals | Numeric totals only. |
+| `/api/timers` | Timer summary | Counts and safe flags only. |
+| `/api/dock` | Dock summary | Key count only. |
+| `/api/fw-features` | Feature summary | Response length count only. |
 | `/api/map.png` | Last saved static map | Served from a private local file. |
 | `/api/map-live.png` | Cached image | Same cached PNG; no dynamic overlay is implemented. |
 | `/api/live.json` | Fixed status | `available=false`, `reason=static_only`. |
@@ -34,10 +40,10 @@ boolean flags. Raw responses can contain identifiers or unrelated fields.
 ## Key sources
 
 The shipped bridge accepts the local credential from a known environment
-variable or an interactive prompt that never echoes input. A capture-proxy
-handoff or a private gitignored secret store are patterns described elsewhere
-in this guide, but this implementation does not read either. No source prints,
-logs, or writes the credential.
+variable, an interactive prompt that never echoes input, or a mode-`0600` Unix
+socket named by `ROBOROCK_KEY_SOCKET`. It never reads a credential file in this
+repository and does not extract credentials from proxy traffic. No source
+prints, logs, or writes the credential.
 
 ## Why there are no commands
 

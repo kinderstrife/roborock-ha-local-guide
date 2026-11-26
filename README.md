@@ -30,8 +30,9 @@ how to move it to a full local cloud replacement.
 
 ## Core principles
 
-1. **Read-only by default.** Status and map endpoints are safe. Device-changing
-   commands are disabled unless explicitly enabled and separately confirmed.
+1. **Read-only, not gated.** Status and map endpoints are safe. The shipped
+   bridge has no device-changing commands at all; there is no enable flag or
+   confirmation phrase.
 2. **Secrets stay out of files that can be shared.** Credentials live only in a
    local, gitignored secret store or in memory.
 3. **Home Assistant owns schedules and state.** Any local browser or voice front
@@ -53,6 +54,8 @@ how to move it to a full local cloud replacement.
 - [Full local cloud replacement](docs/07-local-server.md)
 - [Sanitized runbooks](docs/08-runbooks.md)
 - [Troubleshooting](docs/09-troubleshooting.md)
+- [Offline map and credential tools](docs/12-map-tools.md)
+- [Compatibility matrix](docs/13-compatibility.md)
 - [Public-review checklist](CONTRIBUTING.md)
 - [AI contributor notes](AGENTS.md)
 
@@ -72,7 +75,11 @@ placeholder before use.
   by default, no write routes, no credential storage.
 - [Home Assistant add-on](ha-addon/roborock_readonly_bridge/README.md) — custom
   repository packaging with no published port and no API privileges.
+- [Offline tools](tools/README.md) — map decoder, in-memory credential handoff,
+  and a sanitized proxy counter add-on.
 
+Replace the placeholder addresses in `ha-addon/repository.yaml` and
+`.github/ISSUE_TEMPLATE/config.yml` with your fork's address before publishing.
 Installing, building, starting, and adding Home Assistant entities remain
 explicit operator decisions; nothing here performs them automatically.
 
@@ -85,4 +92,13 @@ explicit operator decisions; nothing here performs them automatically.
 
 ## Status
 
-Run `python3 scripts/check_public_safety.py` before sharing or publishing.
+Run all checks before sharing or publishing:
+
+```sh
+python3 scripts/check_public_safety.py
+python3 scripts/check_bridge_sync.py
+python3 bridge/readonly_bridge.py --self-test
+python3 tools/decode_map.py --self-test
+python3 tools/key_handoff.py --self-test
+python3 tools/mitm_addon.py --self-test
+```

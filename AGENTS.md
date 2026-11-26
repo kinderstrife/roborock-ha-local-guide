@@ -6,8 +6,8 @@ operational credentials or private identifiers.
 
 ## Scope
 
-- Documentation, review snippets, and the read-only bridge under `bridge/` and
-  `ha-addon/`.
+- Documentation, review snippets, the read-only bridge under `bridge/` and
+  `ha-addon/`, and the offline tools under `tools/`.
 - No device keys, cloud tokens, verification codes, account emails, device IDs,
   serials, IP addresses, MAC addresses, room labels, map images, map bytes,
   packet captures, or logs.
@@ -50,10 +50,13 @@ stops.
 - The bridge must remain read-only: no write routes and no device-changing RPCs.
 - Keep the standalone bind default at loopback; add-on ports are never published
   to the LAN.
-- Never read credentials from files in this repository. Environment variables
-  or an interactive prompt only; never print or log their values.
+- Never read credentials from files in this repository. Environment variables,
+  an interactive prompt, or the mode-`0600` handoff socket only; never print or
+  log their values.
 - Keep `bridge/readonly_bridge.py` and the add-on copy identical; run the sync
   check after any bridge edit.
+- Offline tools must never capture traffic, print private values, or write maps
+  or credentials into this repository.
 - Do not install, build, start, or configure the add-on on a real system without
   separate explicit operator approval.
 
@@ -65,6 +68,9 @@ Run all of these and report counts only:
 python3 scripts/check_public_safety.py
 python3 scripts/check_bridge_sync.py
 python3 bridge/readonly_bridge.py --self-test
+python3 tools/decode_map.py --self-test
+python3 tools/key_handoff.py --self-test
+python3 tools/mitm_addon.py --self-test
 git diff --check
 git status --short
 ```

@@ -29,8 +29,9 @@ geometry:
   version, updatable flag, release date, and a force-update flag. Starting an
   update is excluded.
 
-An authenticated read-only helper may keep client state in memory behind a
-mode `600` local socket with a narrow allowlist.
+An authenticated read-only helper is a private/design pattern, not shipped in
+this repo. It may keep client state in memory behind a mode `600` local socket
+with a narrow allowlist.
 
 ## Upstream comparison
 
@@ -88,7 +89,8 @@ hard stops.
 
 ## Dynamic overlay status
 
-The read-only map-diff path can decode a live response, but the derived overlay
-is not considered proven until it succeeds against a current static base map. A
-stale base must return a fixed reason and leave the last rendered image
-untouched. See [dynamic overlay](05-dynamic-overlay.md).
+Private analysis can decode a live map-diff response, but no dynamic overlay is
+implemented in the public repo. A future overlay is not considered proven until
+it succeeds against a current static base map. A stale base must return a fixed
+reason and leave the last rendered image untouched. See
+[dynamic overlay](05-dynamic-overlay.md).

@@ -9,6 +9,13 @@ snapshot then becomes the base for incremental live updates.
 
 No root access and no firmware changes are needed.
 
+> Status: this document describes the general capture/decode model. The shipped
+> `tools/decode_map.py` implements the saved-frame path: it groups frames by
+> generic tag and nonce, derives candidates from `ROBOROCK_LOCAL_KEY`, and uses
+> zero-IV CBC on `payload[24:]`. Endpoint/nonce-derived transient keys described
+> below belong to other capture paths and are not implemented in the public
+> tools.
+
 ## V1 map framing
 
 A full V1 map is a binary RRMap payload made of typed blocks. A block has a
@@ -53,8 +60,9 @@ never leave the private workspace:
 1. Identify the RRMap response frame by protocol type (`300`/`301`) and keep the
    request and response paired. The request supplies the endpoint marker and the
    fresh nonce used for that exchange.
-2. Extract the encrypted payload. Do not try to decrypt it with only the device
-   key; map responses use transient material derived from the captured request.
+2. Extract the encrypted payload. For the shipped saved-frame path, derive
+   candidates from the local credential and keep the request/response nonce
+   pairing; other capture paths use endpoint/nonce-derived transient material.
 3. Use the same endpoint and nonce in the decoder that the app used in the
    request. A mismatch usually produces gzip or header errors, not a clean
    "wrong key" message.
@@ -70,7 +78,8 @@ never leave the private workspace:
 
 A useful offline proof is a round trip: encrypt a synthetic map, frame it as a
 map response, decrypt and decode it, then render it. That validates the pipeline
-without needing a real capture.
+without needing a real capture. The shipped implementation is
+`python3 tools/decode_map.py --self-test`; see [offline tools](12-map-tools.md).
 
 ## Common decryption failures
 

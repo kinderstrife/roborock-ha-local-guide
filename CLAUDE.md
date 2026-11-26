@@ -12,6 +12,6 @@ Follow [AGENTS.md](AGENTS.md) for this repository. The short version:
 - Do not command the vacuum, change schedules, trigger routines, start OTA,
   switch maps, repoint Home Assistant, or change DNS/certificates.
 - Stop on certificate, pinning, TLS-bypass, remote-view, or upload signals.
-- Before any commit or push, run `scripts/check_public_safety.py`,
-  `scripts/check_bridge_sync.py`, the bridge `--self-test`, and `git diff --check`;
+- Before any commit or push, run the safety scan, bridge sync check, bridge
+  `--self-test`, all `tools/* --self-test` checks, and `git diff --check`;
   report counts only and wait for operator approval.

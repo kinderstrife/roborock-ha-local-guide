@@ -20,6 +20,9 @@ Run:
 python3 scripts/check_public_safety.py
 python3 scripts/check_bridge_sync.py
 python3 bridge/readonly_bridge.py --self-test
+python3 tools/decode_map.py --self-test
+python3 tools/key_handoff.py --self-test
+python3 tools/mitm_addon.py --self-test
 ```
 
 The script only prints counts and a pass/fail result. It does not print matched
@@ -32,7 +35,7 @@ git status --short
 git remote -v
 ```
 
-Expect no remote until publication is approved. If this repository was ever
+Confirm the remote matches the intended publication target. If this repository was ever
 used with real files before being sanitized, rewrite history before publishing;
 removing a secret in a new commit is not enough.
 

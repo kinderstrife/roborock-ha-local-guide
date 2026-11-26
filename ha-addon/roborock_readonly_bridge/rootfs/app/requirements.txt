@@ -1,1 +1,2 @@
-python-roborock>=3.0
+# Pinned because capability masks and RPC field names are version-sensitive.
+python-roborock==7.37.0

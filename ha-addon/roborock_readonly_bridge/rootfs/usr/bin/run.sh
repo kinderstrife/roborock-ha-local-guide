@@ -11,6 +11,8 @@ export ROBOROCK_LOCAL_KEY="$(bashio::config 'device_credential')"
 export ROBOROCK_BIND="$(bashio::config 'bind_address')"
 export ROBOROCK_PORT="$(bashio::config 'port')"
 export ROBOROCK_BASE="$(bashio::config 'maps_dir')"
+# The add-on binds inside the Supervisor network; no host port is published.
+export ROBOROCK_ALLOW_LAN=1
 
 mkdir -p "${ROBOROCK_BASE}/maps"
 chmod 700 "${ROBOROCK_BASE}" || true

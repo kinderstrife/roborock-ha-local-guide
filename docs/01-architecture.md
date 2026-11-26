@@ -8,7 +8,7 @@
 | Vendor cloud | Supplies account data, room names, routines, map MQTT channel, and remote control. This is what a local-first setup tries to reduce or eliminate. |
 | Phone app | Official app used for onboarding and map viewing. It normally uses the cloud MQTT map channel. |
 | Home Assistant (HA) | Owns device state, entities, automations, and schedules. The Roborock integration is the only supported HA path used here. |
-| Localhost bridge | Optional small app bound to `127.0.0.1` that exposes safe status/map endpoints and keeps device-changing commands gated. |
+| Localhost bridge | Optional small app bound to `127.0.0.1` by default that exposes safe status/map endpoints and implements no device-changing commands. |
 | Local server | Optional full replacement for the vendor HTTPS/MQTT stack. After onboarding, the vacuum talks only to a LAN host. |
 
 ## Trust boundaries
@@ -26,9 +26,11 @@ Localhost bridge ── LAN V1 RPC ── Vacuum
        └── private files (saved maps, room labels)
 ```
 
-The capture proxy and bridge never need to expose a LAN listener. The bridge
-binds only to loopback. The local server is the only component intentionally
-reachable by the vacuum, and even then it should be reachable only on the LAN.
+The capture proxy and standalone bridge never need to expose a LAN listener.
+The standalone bridge binds to loopback; the add-on form binds only inside the
+Home Assistant Supervisor network and publishes no host port. The local server
+is the only component intentionally reachable by the vacuum, and even then it
+should be reachable only on the LAN.
 
 ## Two meanings of “local”
 

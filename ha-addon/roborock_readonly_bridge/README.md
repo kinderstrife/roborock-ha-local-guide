@@ -43,6 +43,9 @@ Run from the repository root (no network and no secrets):
 ```sh
 python3 bridge/readonly_bridge.py --self-test
 python3 scripts/check_bridge_sync.py
+python3 tools/decode_map.py --self-test
+python3 tools/key_handoff.py --self-test
+python3 tools/mitm_addon.py --self-test
 ```
 
 Expected results are `ok` for every check and `bridge_sync=ok`.

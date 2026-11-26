@@ -109,12 +109,13 @@ Use one of the documented paths:
 After repointing, trigger reauth and enter the local protocol PIN as the
 verification code. Re-run the schedule-owner check immediately.
 
-### Stage 7 — Switch the map overlay
+### Stage 7 — Map overlay preparation (design only)
 
-- Use the local MQTT map channel as the source for fresh full-map captures.
-- Confirm `get_dynamic_map_diff` now applies to a current base instead of
-  returning `stale_base_map`.
-- Restart the loopback bridge and confirm `/api/live.json` reports safe counts.
+- The local MQTT map channel is the intended source for fresh full-map captures.
+- A future overlay would confirm `get_dynamic_map_diff` applies to a current base
+  instead of returning `stale_base_map`.
+- The public bridge has no dynamic overlay; `/api/live.json` stays `static_only`
+  until an overlay is implemented and separately approved.
 
 ## Rollback
 

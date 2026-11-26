@@ -1,5 +1,9 @@
 # Troubleshooting
 
+> The shipped bridge has no dynamic overlay. Overlay sections below describe the
+> design in [dynamic overlay](05-dynamic-overlay.md); the API always reports
+> `static_only`.
+
 ## `stale_base_map`
 
 Meaning: the incremental diff nonce does not match the saved static map.
@@ -7,9 +11,11 @@ Meaning: the incremental diff nonce does not match the saved static map.
 Actions:
 
 - Do not merge the diff.
-- Refresh a full map through the app's MQTT map channel.
-- Retry the overlay promptly.
-- After a local-server cutover, use the local MQTT channel.
+- Refresh a full map through the app's MQTT map channel (manual operator step).
+- Retry the overlay only when an overlay is implemented; the shipped bridge
+  always reports `static_only`.
+- After a local-server cutover, the local MQTT channel would be the intended
+  source.
 
 Do not try to repair a stale map by guessing block offsets.
 
@@ -38,6 +44,8 @@ Never publish the image to diagnose it.
 
 ## Overlay returns no path points
 
+Design-only: the shipped bridge reports `static_only` and has no path points.
+
 Possible causes:
 
 - The announcement was for a different element generation.
@@ -50,8 +58,10 @@ path.
 
 ## Bridge refuses to start
 
-- Confirm only loopback binding is configured.
-- Confirm the secret file is present but outside the repository.
+- Confirm only loopback binding is configured; a non-loopback bind requires
+  `ROBOROCK_ALLOW_LAN=1` and is unsupported in standalone mode.
+- Confirm the local credential is supplied by the environment, an interactive
+  prompt, or the configured in-memory socket. The bridge reads no secret file.
 - Confirm binding port is free.
 - Confirm health reports `write_routes=0`.
 - Confirm no secret value appears in startup output.
