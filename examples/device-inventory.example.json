@@ -1,0 +1,56 @@
+{
+  "_template_notice": "TEMPLATE ONLY. Copy outside the repository and replace placeholders. Never commit raw responses, payloads, or private identifiers.",
+  "_shape": "Schema-only inventory: one entry per read-only RPC command. Stores response types, key names, and container counts; never raw values.",
+  "commands": {
+    "GET_STATUS": {
+      "status": "ok",
+      "response_type": "list",
+      "response_len": 1,
+      "list_container_count": 1,
+      "key_count": 3,
+      "keys": [
+        "state",
+        "battery",
+        "error_code"
+      ],
+      "params_shape": "none"
+    },
+    "GET_ROOM_MAPPING": {
+      "status": "ok",
+      "response_type": "list",
+      "response_len": 3,
+      "list_container_count": 3,
+      "key_count": 2,
+      "keys": [
+        "segment_id",
+        "iot_id"
+      ],
+      "params_shape": "none"
+    },
+    "GET_MULTI_MAPS_LIST": {
+      "status": "ok",
+      "response_type": "list",
+      "response_len": 1,
+      "list_container_count": 1,
+      "key_count": 3,
+      "keys": [
+        "map_info",
+        "furnitures",
+        "bak_maps"
+      ],
+      "params_shape": "none"
+    },
+    "GET_DYNAMIC_MAP_DIFF": {
+      "status": "ok",
+      "response_type": "list",
+      "response_len": 1,
+      "list_container_count": 1,
+      "key_count": 2,
+      "keys": [
+        "nonce_present",
+        "element_count"
+      ],
+      "params_shape": "none"
+    }
+  }
+}

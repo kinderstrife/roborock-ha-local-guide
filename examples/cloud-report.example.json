@@ -1,0 +1,71 @@
+{
+  "_template_notice": "TEMPLATE ONLY. Copy outside the repository and replace placeholders. Never commit tokens, verification codes, account data, or private identifiers.",
+  "_shape": "Redacted cloud/app report: counts, statuses, and summary objects only. No device IDs, serials, emails, room names, or raw payloads.",
+  "generated": "<TIMESTAMP>",
+  "counts": {
+    "device_count": 1,
+    "room_count": 3,
+    "routine_total": 2,
+    "schedule_total": 0,
+    "catalog_product_count": 0,
+    "home_product_count": 1
+  },
+  "status": {
+    "home_data": "ok",
+    "rooms": "ok",
+    "product_catalog": "ok",
+    "device_1_schedules": "ok",
+    "device_1_routines": "ok",
+    "device_1_firmware": "ok",
+    "device_1_product_schema": "ok"
+  },
+  "schedules_by_device": {
+    "device_1": {
+      "count": 0,
+      "enabled_count": 0,
+      "repeated_count": 0,
+      "cron_present_count": 0,
+      "param_keys": []
+    }
+  },
+  "routines_by_device": {
+    "device_1": {
+      "count": 2,
+      "names": [
+        "<ROUTINE_LABEL_1>",
+        "<ROUTINE_LABEL_2>"
+      ]
+    }
+  },
+  "firmware_by_device": {
+    "device_1": {
+      "available": true,
+      "current_version_present": true,
+      "version_present": true,
+      "updatable": false,
+      "release_time_present": true,
+      "force_update": false,
+      "desc_present": true
+    }
+  },
+  "products_by_device": {
+    "device_1": {
+      "available": true,
+      "model_present": true,
+      "category_present": true,
+      "capability_present": true,
+      "schema_count": 0,
+      "schema_code_count": 0,
+      "schema_id_count": 0
+    }
+  },
+  "products_summary": {
+    "product_count": 1,
+    "with_schema_count": 0
+  },
+  "name_by_id": {
+    "<ID_1>": "<LABEL_1>",
+    "<ID_2>": "<LABEL_2>"
+  },
+  "notice": "Metadata only. No write paths are represented here."
+}

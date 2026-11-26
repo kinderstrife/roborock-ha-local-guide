@@ -52,6 +52,16 @@ how to move it to a full local cloud replacement.
 - [Public-review checklist](CONTRIBUTING.md)
 - [AI contributor notes](AGENTS.md)
 
+## Examples
+
+Dummy-data templates that show the shape of private local files without
+containing any real values. Copy them outside the repository and replace every
+placeholder before use.
+
+- [Room label map](examples/rooms.example.json)
+- [Read-only RPC inventory](examples/device-inventory.example.json)
+- [Redacted cloud report](examples/cloud-report.example.json)
+
 ## Upstream references
 
 - `python-roborock`: https://github.com/Python-roborock/python-roborock

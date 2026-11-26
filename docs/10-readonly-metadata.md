@@ -69,6 +69,10 @@ upstream enum.
 | Product schema summary | Product catalog | Schema/capability shape only; no IDs, URLs, or plugin downloads. |
 | Maintenance/history summaries | Local RPC inventories | Existing read-only allowlists; no detail-map or photo fetch. |
 
+Dummy shapes for the redacted report and the local inventories are available in
+[examples/cloud-report.example.json](../examples/cloud-report.example.json) and
+[examples/device-inventory.example.json](../examples/device-inventory.example.json).
+
 ## Hard stops
 
 Keep the approved stop conditions even when a lookup is tempting:

@@ -1,0 +1,7 @@
+{
+  "_template_notice": "TEMPLATE ONLY. Copy outside the repository and replace placeholders. Never commit real room labels or identifiers.",
+  "_shape": "Flat map of <ROOM_ID> to an operator-chosen <ROOM_LABEL>. The real file lives outside the repository with mode 600; the underscore entries here are documentation only.",
+  "<ROOM_ID_1>": "<ROOM_LABEL_1>",
+  "<ROOM_ID_2>": "<ROOM_LABEL_2>",
+  "<ROOM_ID_3>": "<ROOM_LABEL_3>"
+}

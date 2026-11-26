@@ -65,6 +65,25 @@ as the end of that session.
 - Counts and fixed reason strings such as `stale_base_map`.
 - Diagram boxes like “vacuum”, “HA”, “local server” with no real identifiers.
 
+## Dummy-data examples
+
+The `examples/` directory contains schema-only templates for the private files
+used in a read-only flow. They use placeholders exclusively and are safe to
+share:
+
+- [Room label map](../examples/rooms.example.json) — the flat id-to-label shape
+  used by the bridge, with no real labels or identifiers.
+- [Read-only RPC inventory](../examples/device-inventory.example.json) — command
+  names, response types, key names, and counts, with no raw values.
+- [Redacted cloud report](../examples/cloud-report.example.json) — counts,
+  statuses, and summary objects, with no account or device data.
+
+Each file carries a `_template_notice` explaining that it is a template. Copy a
+file outside the repository, replace every placeholder with private values, and
+give the resulting file restrictive permissions. Never copy the populated file
+back into a shareable tree. Publishing a filled-in example is treated the same
+as publishing the real artifact.
+
 ## Publishing checklist
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md). Run the included safety scanner and
