@@ -1,13 +1,8 @@
 # Roborock → Home Assistant, locally
 
-A sanitized, public-ready field guide for understanding how a Roborock vacuum
+A field guide for understanding how a Roborock vacuum
 talks to Home Assistant, how to monitor it with minimal cloud dependence, and
 how to move it to a full local cloud replacement.
-
-This repository is intentionally **private for now** and has no remote. It is
-written so that it can later be published without redaction: no device keys,
-tokens, account details, IP addresses, MAC addresses, real hostnames, room
-names, map captures, or private project names are included.
 
 ## What this guide covers
 
@@ -23,7 +18,6 @@ names, map captures, or private project names are included.
 
 ## What this guide deliberately does not cover
 
-- Rooting the vacuum or installing third-party firmware such as Valetudo.
 - Publishing captures, decrypted maps, or protocol traces.
 - Storing credentials in this repository.
 - Starting, stopping, scheduling, or otherwise changing the vacuum without
@@ -39,7 +33,7 @@ names, map captures, or private project names are included.
    end is thin and must not double-trigger automations.
 4. **Never patch around TLS pinning or proxy bypass.** If a client refuses the
    configured certificate path, stop and reassess.
-5. **No root/no Valetudo.** Everything here works with stock firmware.
+5. **No root.** Everything here works with stock firmware.
 
 ## Documents
 
@@ -63,5 +57,4 @@ names, map captures, or private project names are included.
 
 ## Status
 
-Draft for private review. No remote is configured. Run
-`python3 scripts/check_public_safety.py` before sharing or publishing.
+Run `python3 scripts/check_public_safety.py` before sharing or publishing.
