@@ -1,0 +1,38 @@
+# Secrets and local state
+.env
+*.env
+secrets/
+secret/
+*.key
+*.pem
+*.crt
+*.cer
+*.csr
+*.p12
+*.pfx
+
+# Captures, maps, logs, protocol traces
+*.pcap
+*.pcapng
+*.bin
+*.gz
+*.log
+*.jsonl
+maps/
+captures/
+traces/
+
+# Local tunnel and QR material
+*wireguard*.conf
+*wireguard*.png
+qr*.png
+
+# Python/build noise
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store

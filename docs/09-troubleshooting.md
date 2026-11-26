@@ -1,0 +1,109 @@
+# Troubleshooting
+
+## `stale_base_map`
+
+Meaning: the incremental diff nonce does not match the saved static map.
+
+Actions:
+
+- Do not merge the diff.
+- Refresh a full map through the app's MQTT map channel.
+- Retry the overlay promptly.
+- After a local-server cutover, use the local MQTT channel.
+
+Do not try to repair a stale map by guessing block offsets.
+
+## Direct local TCP `get_map_v1` times out
+
+Some vacuums do not emit protocol-301 map payloads on the direct LAN TCP
+channel. This is documented by `KoenZomers/Roborock` and is not a key problem.
+
+Actions:
+
+- Use the MQTT map channel instead.
+- Confirm the key is correct only through status RPCs, not repeated map guesses.
+- Keep all attempts read-only.
+
+## No map image
+
+Check, in order:
+
+1. Was a 301 map frame decrypted?
+2. Did the parser produce `image_content`?
+3. Is the private map directory readable by the bridge process?
+4. Does `/api/map.png` return a PNG magic header?
+5. Does `/api/map-live.png` fall back safely to the last image?
+
+Never publish the image to diagnose it.
+
+## Overlay returns no path points
+
+Possible causes:
+
+- The announcement was for a different element generation.
+- A page was rejected by validation.
+- The robot-only update arrived without a path update.
+- The base map is stale.
+
+The safe behavior is a small zero count with a fixed reason, not a fabricated
+path.
+
+## Bridge refuses to start
+
+- Confirm only loopback binding is configured.
+- Confirm the secret file is present but outside the repository.
+- Confirm binding port is free.
+- Confirm commands are disabled for routine use.
+- Confirm no secret value appears in startup output.
+
+## Commands are unexpectedly enabled
+
+Stop the bridge immediately. Verify the process was started without
+`--allow-commands`. Any command request must also include the confirmation
+phrase. Do not rely on UI-only gating.
+
+## HA REST Supervisor endpoints return 401
+
+Some Home Assistant tokens can call the Core REST API but not the Supervisor
+REST proxy. Use the HA WebSocket API `supervisor/api` command for read-only
+Supervisor data, or the UI. Do not escalate permissions just for a status check.
+
+## No camera entity for the map
+
+The Roborock integration may expose the map as an `image` entity, not a
+`camera` entity. Check Developer Tools → States locally. Do not assume a camera
+entity is required.
+
+## Low-RAM board struggles during onboarding
+
+- Pause other heavy add-ons.
+- Use an always-on host with at least about 1 GB RAM if possible.
+- Expect several onboarding cycles.
+- Do not interpret zero query samples as failure while key recovery runs.
+
+## Onboarding sees TLS pinning or proxy bypass
+
+Stop. Do not patch or bypass the client. Reassess the certificate/DNS path with
+the operator.
+
+## DNS resolves locally but not from the vacuum
+
+- Verify the IoT VLAN uses the intended resolver.
+- Some local resolvers ignore routed IoT subnets; add a conditional rule.
+- Do not change shared/router DNS without approval.
+
+## HA entity IDs changed after repoint
+
+Restore the HA backup and use the config-entry edit path. Do not rewrite
+automations by hand unless the operator approves it.
+
+## Two schedule triggers fire
+
+Immediately disable one path. Home Assistant must remain the single owner of
+the 7:00 routine. Voice front ends must be thin and must not schedule.
+
+## Safety scanner fails
+
+Do not share the repository. Review counts by category only; the script
+intentionally does not print matched text. Fix the file, rerun the scanner, and
+repeat the manual review in [CONTRIBUTING.md](../CONTRIBUTING.md).
